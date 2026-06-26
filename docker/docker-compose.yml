@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # 1. Локальный ИИ-сервер Ollama
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai_shield_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama
+    # Скрипт автоматического скачивания модели llama3.2 при старте контейнера
+    entrypoint: [ "/bin/sh", "-c", "ollama serve & sleep 5 && ollama run llama3.2 && tail -f /dev/null" ]
+    restart: unless-stopped
+
+  # 2. FastAPI Бэкенд
+  backend:
+    build:
+      context: ..  # Поднимаем контекст на уровень папки ~/Hackathon, чтобы видеть main.py и core.py
+      dockerfile: docker/Dockerfile.backend # Путь к Dockerfile относительно контекста
+    container_name: ai_shield_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Пробрасываем твой датасет из Kali прямо внутрь контейнера
+      - /home/amir/Hackathon/dataset:/home/amir/Hackathon/dataset
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  # 3. Streamlit Фронтенд
+  frontend:
+    build:
+      context: ..  # Поднимаем контекст, чтобы видеть app.py
+      dockerfile: docker/Dockerfile.frontend
+    container_name: ai_shield_frontend
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+
+volumes:
+  ollama_storage:

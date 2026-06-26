@@ -1,0 +1,13 @@
+# Секреты
+api_key.txt
+api_key2.txt
+.env
+
+# Окружение
+venv/
+.venv/
+env/
+
+# Кэш
+__pycache__/
+*.pyc

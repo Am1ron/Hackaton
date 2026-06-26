@@ -1,0 +1,19 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Устанавливаем системные зависимости
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Копируем зависимости
+COPY main.py core.py ./
+
+# Так как у нас экспресс-установка, ставим пакеты прямо через pip
+RUN pip install --no-cache-dir fastapi uvicorn httpx pydantic scikit-learn numpy
+
+# Открываем порт бэкенда
+EXPOSE 8000
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
